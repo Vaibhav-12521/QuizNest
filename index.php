@@ -55,7 +55,7 @@ require __DIR__ . '/includes/header.php';
       <p class="by"><?= e($b['author']) ?></p>
       <div class="meta">
         <span class="tag"><?= e($b['category']) ?></span>
-        <span class="avail <?= (int) $b['available_copies'] > 0 ? 'some' : 'none' ?>"><?= (int) $b['available_copies'] ?> of <?= (int) $b['total_copies'] ?> free</span>
+        <span class="avail <?= (int) $b['available_copies'] > 0 ? 'some' : 'none' ?>" data-total="<?= (int) $b['total_copies'] ?>"><?= (int) $b['available_copies'] ?> of <?= (int) $b['total_copies'] ?> free</span>
       </div>
       <?php if ($role === 'student'): ?>
         <button type="button" class="btn btn-sm btn-mint" data-borrow="<?= (int) $b['id'] ?>"<?= (int) $b['available_copies'] < 1 ? ' disabled' : '' ?>>Borrow</button>
