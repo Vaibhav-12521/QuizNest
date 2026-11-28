@@ -1,11 +1,3 @@
-/* =========================================================
-   result.js – result page
-   - Reads the last result from sessionStorage
-   - Leaderboard table from localStorage (built with createElement)
-   - Feedback form: validation, sanitisation, localStorage
-   - XSS demonstration: innerHTML (unsafe) vs textContent (safe)
-   ========================================================= */
-
 (function () {
   'use strict';
 
@@ -16,7 +8,6 @@
 
   const result = Store.get(RESULT_KEY, null, SESSION());
 
-  /* ---------- Score ---------- */
   function renderResult() {
     if (!result) {
       $id('noResult').hidden = false;
@@ -38,7 +29,6 @@
     [`${pct}%`, `Time ${formatTime(result.timeTaken)}`, TOPIC_NAMES[result.topic] || result.topic]
       .forEach(text => stats.appendChild(el('span', { className: 'pill num', text })));
 
-    // Animate the ring once, on the next frame so the transition runs
     const circumference = 2 * Math.PI * 60;
     requestAnimationFrame(() => requestAnimationFrame(() => {
       $id('ringValue').style.strokeDashoffset = String(circumference * (1 - result.score / result.total));
@@ -55,7 +45,7 @@
       li.appendChild(el('p', { className: 'q', text: `${i + 1}. ${d.question}` }));
       li.appendChild(el('p', {
         className: 'verdict ' + (correct ? 'ok' : 'bad'),
-        text: correct ? '✔ Correct' : (d.chosen === null ? '✖ Not answered' : '✖ Incorrect')
+        text: correct ? 'Correct' : (d.chosen === null ? 'Not answered' : 'Wrong')
       }));
       if (!correct && d.chosen !== null) {
         li.appendChild(el('p', { className: 'muted', text: `Your answer: ${d.options[d.chosen]}` }));
@@ -72,7 +62,6 @@
     window.location.href = hasPlayer ? 'quiz.html' : 'index.html#signup';
   });
 
-  /* ---------- Leaderboard ---------- */
   function renderBoard() {
     const body = $id('boardBody');
     body.replaceChildren();
@@ -87,7 +76,7 @@
     board.forEach((entry, i) => {
       const row = el('tr', { className: result && entry.id === result.entryId ? 'is-you' : '' }, [
         el('td', { text: String(i + 1) }),
-        el('td', { className: 'name-cell', text: entry.name, attrs: { title: entry.name } }),  // user data → textContent
+        el('td', { className: 'name-cell', text: entry.name, attrs: { title: entry.name } }),
         el('td', { text: TOPIC_NAMES[entry.topic] || entry.topic }),
         el('td', { text: `${entry.score}/${entry.total} (${entry.pct}%)` }),
         el('td', { text: formatTime(entry.timeTaken) }),
@@ -110,7 +99,6 @@
     showToast('Leaderboard cleared');
   });
 
-  /* ---------- Feedback ---------- */
   const fbForm = $id('feedbackForm');
   const comment = $id('fbComment');
 
@@ -130,8 +118,8 @@
     }
     items.slice().reverse().forEach(item => {
       list.appendChild(el('li', { className: 'sticky' }, [
-        el('p', { className: 'meta', text: `${item.name} · ${'★'.repeat(item.rating)}${'☆'.repeat(5 - item.rating)} · ${formatDate(item.date)}` }),
-        el('p', { text: item.comment })     // safe: textContent
+        el('p', { className: 'meta', text: `${item.name}, ${'★'.repeat(item.rating)}${'☆'.repeat(5 - item.rating)}, ${formatDate(item.date)}` }),
+        el('p', { text: item.comment })
       ]));
     });
   }
@@ -182,7 +170,6 @@
     }
   });
 
-  /* ---------- XSS demonstration (own page, local testing only) ---------- */
   const PAYLOAD = `<img src=x onerror="alert('XSS')">`;
   const previewOut = $id('previewOut');
 
@@ -192,23 +179,18 @@
     comment.focus();
   });
 
-  // BEFORE: the vulnerable way – the browser parses the text as HTML,
-  // creates the <img>, the image fails to load and onerror runs the script.
   $id('previewUnsafe').addEventListener('click', () => {
-    $id('previewLabel').textContent = 'Preview output – innerHTML (UNSAFE, the payload runs):';
+    $id('previewLabel').textContent = 'Before (innerHTML): the browser runs the code';
     previewOut.innerHTML = comment.value;
     $id('sanitizedOut').textContent = '';
   });
 
-  // AFTER: the safe way – textContent shows the characters as plain text,
-  // and sanitizeText() removes < and > before anything is stored.
   $id('previewSafe').addEventListener('click', () => {
-    $id('previewLabel').textContent = 'Preview output – textContent (SAFE, shown as plain text):';
+    $id('previewLabel').textContent = 'After (textContent): shown as plain text';
     previewOut.textContent = comment.value;
     $id('sanitizedOut').textContent = `After sanitizeText() it is stored as: ${sanitizeText(comment.value)}`;
   });
 
-  /* ---------- Init ---------- */
   const player = Store.get('qn-player', null, SESSION());
   if (player) $id('fbName').value = player.name;
   else if (result) $id('fbName').value = result.name;

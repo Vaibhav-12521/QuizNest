@@ -1,14 +1,3 @@
-/* =========================================================
-   quiz.js – quiz page
-   - AJAX: questions loaded from data/questions.json with fetch()
-     (no page reload, failed requests show a Retry panel)
-   - DOM: question and option buttons created with createElement
-   - BOM: window.setInterval (timer), window.confirm, location, history
-   - sessionStorage: current question, answers and time left,
-     so a page refresh resumes the quiz
-   - localStorage: leaderboard
-   ========================================================= */
-
 (function () {
   'use strict';
 
@@ -30,11 +19,10 @@
     panels.forEach(p => { $id(p).hidden = p !== name; });
   }
 
-  /* ---------- AJAX ---------- */
   function loadQuestions() {
     return fetch('data/questions.json', { cache: 'no-store' })
       .then(response => {
-        // fetch() only rejects on network errors, so check the status ourselves
+
         if (!response.ok) throw new Error(`The server answered with status ${response.status}.`);
         return response.json();
       })
@@ -47,13 +35,12 @@
   function showLoadError(err) {
     console.error('Question load failed:', err);
     $id('errorMessage').textContent = err && err.message ? err.message : 'Unknown error.';
-    // Opening the HTML file directly (file://) blocks fetch() in most browsers
+
     $id('errorHint').hidden = window.location.protocol !== 'file:';
     showPanel('errorPanel');
     $id('retryBtn').focus();
   }
 
-  /* ---------- Setup ---------- */
   function shuffle(list) {
     const copy = list.slice();
     for (let i = copy.length - 1; i > 0; i--) {
@@ -90,7 +77,8 @@
     questions = state.ids.map(id => allQuestions.find(q => q.id === id));
 
     $id('quizTitle').textContent = `${TOPIC_NAMES[player.topic] || 'Web'} quiz`;
-    $id('playerLine').textContent = `Player: ${player.name} · ${questions.length} questions`;
+    const source = player.topic === 'pdf' && player.pdfName ? `, from ${player.pdfName}` : '';
+    $id('playerLine').textContent = `${player.name}, ${questions.length} questions${source}`;
     $id('progress').setAttribute('aria-valuemax', String(questions.length));
 
     showPanel('quizPanel');
@@ -102,17 +90,17 @@
     Store.set(STATE_KEY, state, SESSION());
   }
 
-  /* ---------- Rendering (dynamic DOM) ---------- */
   function render() {
     const q = questions[state.index];
     const total = questions.length;
     const chosen = state.answers[q.id];
 
     $id('qNumber').textContent = `Question ${state.index + 1} of ${total}`;
-    $id('qText').textContent = q.question;          // textContent: question text may contain "<main>"
+    $id('qText').textContent = q.question;
+    $id('qText').classList.toggle('long', q.question.length > 110);
 
     const optionsBox = $id('options');
-    optionsBox.replaceChildren();                    // remove the old buttons
+    optionsBox.replaceChildren();
     q.options.forEach((text, i) => {
       const btn = el('button', {
         className: 'option' + (chosen === i ? ' is-selected' : ''),
@@ -127,16 +115,14 @@
 
     $id('answerStatus').textContent = chosen === undefined ? 'Not answered yet' : 'Answer saved';
     $id('prevBtn').disabled = state.index === 0;
-    $id('nextBtn').textContent = state.index === total - 1 ? 'Finish quiz' : 'Next →';
+    $id('nextBtn').textContent = state.index === total - 1 ? 'Finish quiz' : 'Next';
 
-    // Progress bar animates transform (scaleX), not width
     $id('progressBar').style.transform = `scaleX(${(state.index + 1) / total})`;
     $id('progress').setAttribute('aria-valuenow', String(state.index + 1));
     $id('srStatus').textContent = `Question ${state.index + 1} of ${total}`;
     renderMap();
   }
 
-  /* Question map: one button per question, shows answered / current */
   function renderMap() {
     const map = $id('qMap');
     if (!map) return;
@@ -162,7 +148,7 @@
     const q = questions[state.index];
     state.answers[q.id] = optionIndex;
     saveState();
-    window.QNjq.highlightOption(button);   // jQuery DOM traversal
+    window.QNjq.highlightOption(button);
     renderMap();
   }
 
@@ -180,7 +166,6 @@
     jumpTo(next, animate);
   }
 
-  /* ---------- Timer (BOM: window.setInterval) ---------- */
   function updateTimer() {
     $id('timeLeft').textContent = formatTime(state.timeLeft);
     $id('timer').classList.toggle('low', state.timeLeft <= 15);
@@ -199,7 +184,6 @@
     }, 1000);
   }
 
-  /* ---------- Finish ---------- */
   let finished = false;
 
   async function finish(timeUp) {
@@ -216,7 +200,7 @@
         if (!ok) return;
       }
     }
-    if (finished) return;   // the timer may have finished it while the dialog was open
+    if (finished) return;
     finished = true;
     window.clearInterval(timerId);
 
@@ -246,7 +230,6 @@
       };
       Store.set(RESULT_KEY, result, SESSION());
 
-      // Leaderboard: best percentage first, then fastest time; keep top 10
       const board = Store.get(BOARD_KEY, [], LOCAL());
       board.push({ id: entryId, name: player.name, topic: player.topic, score, total,
         pct: Math.round((score / total) * 100), timeTaken, date: result.date });
@@ -262,7 +245,6 @@
     }
   }
 
-  /* ---------- Events ---------- */
   $id('prevBtn').addEventListener('click', () => go(-1, true));
   $id('nextBtn').addEventListener('click', () => go(1, true));
 
@@ -277,17 +259,16 @@
     if (!ok) return;
     window.clearInterval(timerId);
     Store.remove(STATE_KEY, SESSION());
-    // BOM: history – go back to the previous page if there is one
+
     if (window.history.length > 1) window.history.back();
     else window.location.href = 'index.html';
   });
 
   $id('retryBtn').addEventListener('click', start);
 
-  // Keyboard shortcuts – no animation for keyboard actions
   document.addEventListener('keydown', e => {
     if ($id('quizPanel').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (document.querySelector('dialog[open]')) return;   // a confirm dialog has focus
+    if (document.querySelector('dialog[open]')) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
 
     if (/^[1-4]$/.test(e.key)) {
@@ -302,12 +283,17 @@
     }
   });
 
-  /* ---------- Start ---------- */
   function start() {
     player = Store.get(PLAYER_KEY, null, SESSION());
     if (!player) { showPanel('noPlayerPanel'); return; }
 
     showPanel('loadingPanel');
+    if (player.topic === 'pdf') {
+      const fromPdf = Store.get('qn-pdf-questions', [], SESSION());
+      if (fromPdf.length) setup(fromPdf);
+      else showLoadError(new Error('Your PDF questions were not found. Go back and upload the PDF again.'));
+      return;
+    }
     loadQuestions().then(setup).catch(showLoadError);
   }
 

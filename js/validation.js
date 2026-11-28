@@ -1,12 +1,3 @@
-/* =========================================================
-   validation.js – custom validation for the sign-up form
-   - 6 input types: text, email, tel, password, radio, range
-   - Visible error messages for empty fields, email/phone format,
-     password strength, topic and question range
-   - try...catch around submission
-   - Form draft saved in sessionStorage (password is never saved)
-   ========================================================= */
-
 (function () {
   'use strict';
 
@@ -15,14 +6,12 @@
 
   const DRAFT_KEY = 'qn-signup-draft';
   const statusEl = document.getElementById('formStatus');
-  let submitted = false;   // after the first submit, validate while typing
+  let submitted = false;
 
-  /* ---------- Regular expressions ---------- */
   const NAME_RE = /^[A-Za-z][A-Za-z .'-]{1,39}$/;
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
   const PHONE_RE = /^[6-9]\d{9}$/;
 
-  /* ---------- Password strength ---------- */
   function checkPassword(pw) {
     return {
       length: pw.length >= 8,
@@ -35,19 +24,19 @@
 
   function renderStrength(pw) {
     const rules = checkPassword(pw);
-    const score = Object.values(rules).filter(Boolean).length;   // 0..5
+    const score = Object.values(rules).filter(Boolean).length;
 
     document.querySelectorAll('#pwRules li').forEach(li => {
       li.classList.toggle('ok', rules[li.dataset.rule]);
     });
 
     const levels = [
-      { label: '–', segs: 0, color: 'var(--danger)' },
-      { label: 'Very weak', segs: 1, color: 'var(--danger)' },
-      { label: 'Weak', segs: 1, color: 'var(--danger)' },
-      { label: 'Fair', segs: 2, color: 'var(--warn)' },
-      { label: 'Good', segs: 3, color: 'var(--accent)' },
-      { label: 'Strong', segs: 4, color: 'var(--success)' }
+      { label: 'none', segs: 0, color: 'var(--red-ink)' },
+      { label: 'Very weak', segs: 1, color: 'var(--red-ink)' },
+      { label: 'Weak', segs: 1, color: 'var(--red-ink)' },
+      { label: 'Fair', segs: 2, color: 'var(--yellow)' },
+      { label: 'Good', segs: 3, color: 'var(--orange)' },
+      { label: 'Strong', segs: 4, color: 'var(--mint)' }
     ];
     const level = pw.length === 0 ? levels[0] : levels[score];
 
@@ -59,12 +48,11 @@
     return score;
   }
 
-  /* ---------- Field validators: return '' when valid ---------- */
   const validators = {
     fullName(value) {
       const v = sanitizeText(value, 40);
       if (!v) return 'Please enter your name.';
-      if (!NAME_RE.test(v)) return 'Use letters, spaces, dots or hyphens only (2–40 characters).';
+      if (!NAME_RE.test(v)) return 'Use letters, spaces, dots or hyphens only (2 to 40 characters).';
       return '';
     },
     email(value) {
@@ -93,6 +81,15 @@
     topic() {
       return form.querySelector('input[name="topic"]:checked') ? '' : 'Please pick a topic.';
     },
+    pdfFile() {
+      const picked = form.querySelector('input[name="topic"]:checked');
+      if (!picked || picked.value !== 'pdf') return '';
+      const pdf = window.PdfQuiz ? window.PdfQuiz.state : null;
+      if (!pdf || pdf.status === 'idle') return 'Choose a PDF to make your quiz from.';
+      if (pdf.status === 'reading') return 'Still reading your PDF, give it a second.';
+      if (pdf.status === 'error') return pdf.message;
+      return '';
+    },
     questionCount(value) {
       const n = Number(value);
       if (value === '' || !Number.isInteger(n)) throw new Error('Question count is not a number');
@@ -101,10 +98,9 @@
     }
   };
 
-  /* ---------- Show / clear a single error ---------- */
   function setError(name, message) {
     const errorEl = document.getElementById(`err-${name}`);
-    if (errorEl) errorEl.textContent = message;   // textContent, never innerHTML
+    if (errorEl) errorEl.textContent = message;
 
     const inputs = name === 'topic'
       ? form.querySelectorAll('input[name="topic"]')
@@ -117,7 +113,7 @@
   }
 
   function getValue(name) {
-    if (name === 'topic') return '';
+    if (name === 'topic' || name === 'pdfFile') return '';
     return document.getElementById(name).value;
   }
 
@@ -135,7 +131,6 @@
     return invalid;
   }
 
-  /* ---------- Draft (sessionStorage) ---------- */
   function saveDraft() {
     const draft = {
       fullName: form.fullName.value,
@@ -143,7 +138,7 @@
       phone: form.phone.value,
       questionCount: form.questionCount.value,
       topic: (form.querySelector('input[name="topic"]:checked') || {}).value || ''
-      // password is deliberately NOT stored
+
     };
     Store.set(DRAFT_KEY, draft, SESSION());
   }
@@ -164,15 +159,12 @@
     if (notice && typed) notice.hidden = false;
   }
 
-  /* Range slider: show the chosen number next to the label */
   function updateCount() {
     const range = form.questionCount;
     document.getElementById('countOut').textContent = range.value;
     range.setAttribute('aria-valuetext', `${range.value} questions`);
   }
 
-  /* ---------- Events ---------- */
-  // Validate a field when the user leaves it
   form.addEventListener('focusout', e => {
     const name = e.target.name;
     if (name && validators[name] && e.target.value !== '') {
@@ -180,19 +172,26 @@
     }
   });
 
-  // Live updates while typing
   form.addEventListener('input', e => {
     const name = e.target.name;
     if (name === 'password') renderStrength(e.target.value);
     if (name === 'questionCount') updateCount();
     if (submitted && validators[name]) {
-      try { validateField(name); } catch (err) { /* shown on submit */ }
+      try { validateField(name); } catch (err) { }
     }
+    if (submitted && name === 'topic') validateField('pdfFile');
     saveDraft();
   });
   form.addEventListener('change', saveDraft);
 
-  // Show / hide password
+  form.addEventListener('pdfread', () => {
+    const message = validateField('pdfFile');
+    if (!message && statusEl.classList.contains('is-error')) {
+      statusEl.textContent = '';
+      statusEl.className = 'form-status';
+    }
+  });
+
   document.getElementById('revealPassword').addEventListener('click', function () {
     const pw = document.getElementById('password');
     const show = pw.type === 'password';
@@ -201,7 +200,6 @@
     this.setAttribute('aria-pressed', String(show));
   });
 
-  // Reset
   form.addEventListener('reset', () => {
     submitted = false;
     Object.keys(validators).forEach(name => setError(name, ''));
@@ -209,10 +207,13 @@
     statusEl.textContent = '';
     statusEl.className = 'form-status';
     document.getElementById('draftNotice').hidden = true;
-    setTimeout(() => { renderStrength(''); updateCount(); }, 0);   // after the browser resets the fields
+    if (window.PdfQuiz) Object.assign(window.PdfQuiz.state, { status: 'idle', questions: [], fileName: '', message: '' });
+    document.getElementById('pdfStatus').textContent = '';
+    document.getElementById('dropzone').classList.remove('is-ready', 'is-error');
+    document.getElementById('pdfField').hidden = true;
+    setTimeout(() => { renderStrength(''); updateCount(); }, 0);
   });
 
-  // Submit
   form.addEventListener('submit', e => {
     e.preventDefault();
     submitted = true;
@@ -237,15 +238,22 @@
         count: Number(form.questionCount.value)
       };
 
+      if (player.topic === 'pdf') {
+        player.pdfName = sanitizeText(window.PdfQuiz.state.fileName, 80);
+        if (!Store.set('qn-pdf-questions', window.PdfQuiz.state.questions, SESSION())) {
+          throw new Error('Could not save the PDF questions');
+        }
+      }
+
       if (!Store.set('qn-player', player, SESSION())) {
         throw new Error('sessionStorage is not available');
       }
-      Store.remove('qn-quiz-state', SESSION());   // start a fresh quiz
+      Store.remove('qn-quiz-state', SESSION());
       Store.remove(DRAFT_KEY, SESSION());
 
-      statusEl.textContent = `Welcome, ${player.name}! Loading your quiz…`;
+      statusEl.textContent = `Welcome, ${player.name}! Loading your quiz...`;
       statusEl.classList.add('is-ok');
-      // BOM: location – go to the quiz page
+
       window.location.href = 'quiz.html';
     } catch (err) {
       console.error('Sign-up failed:', err);

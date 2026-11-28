@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="QuizNest – a short, timed quiz on HTML5, CSS3 and JavaScript.">
+  <meta name="description" content="QuizNest, a short timed quiz on HTML5, CSS3 and JavaScript.">
   <meta name="theme-color" content="#efe4cc">
-  <title>QuizNest – Web Tech Quiz</title>
+  <title>QuizNest | Web Tech Quiz</title>
   <link rel="preload" href="assets/fonts/patrick-hand-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
-  <!-- Light theme by default; apply a saved choice before first paint -->
+
   <script>
     (function (d) {
       d.classList.add('js');
@@ -19,7 +19,7 @@
   </script>
 </head>
 <body>
-  <!-- Torn-paper filters (fixed seeds: the tear never changes) -->
+
   <svg class="svg-defs" aria-hidden="true" focusable="false">
     <filter id="torn" x="-10%" y="-10%" width="120%" height="120%">
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="11" result="noise"/>
@@ -37,11 +37,11 @@
   <header class="site-header">
     <nav class="nav-bar paper" aria-label="Main navigation">
       <a class="brand" href="index.html" aria-label="QuizNest home">
-        <!-- SVG logo: a paper speech bubble with a tick -->
+
         <svg viewBox="0 0 40 40" aria-hidden="true">
           <path d="M6 7h28a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H17l-7 6v-6H6a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z" fill="#fff" filter="url(#torn-fine)"/>
           <path d="M8 9h24a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H16l-5 4v-4H8a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3z" fill="#f2643c"/>
-          <path d="M13 18.5l4.5 4.5 9-9" fill="none" stroke="#2a1826" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M13 18.5l4.5 4.5 9-9" fill="none" stroke="#2b2420" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span>QuizNest</span>
       </a>
@@ -63,66 +63,65 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <!-- Hero + sign-up side by side -->
+
     <div class="hero">
       <section class="hero-copy" aria-labelledby="heroTitle">
-        <span class="eyebrow enter enter-1">MCS3014 · Web Technology</span>
+        <span class="eyebrow enter enter-1">MCS3014 Web Technology</span>
         <h1 id="heroTitle" class="enter enter-1">Test what you know about <span class="marker">the web.</span></h1>
-        <p class="lead enter enter-2">Short, timed quizzes on HTML5, CSS3 and JavaScript. Sign up in a few seconds, beat the clock, and see where you rank.</p>
+        <p class="lead enter enter-2">Timed quizzes on HTML5, CSS3 and JavaScript. You can also upload your own notes as a PDF and get quizzed on them.</p>
         <ol class="steps enter enter-3" id="how" aria-label="How it works">
           <li class="paper"><span class="step-no">1</span>Sign up</li>
-          <li class="paper"><span class="step-no">2</span>30 s per question</li>
-          <li class="paper"><span class="step-no">3</span>Review &amp; rank</li>
+          <li class="paper"><span class="step-no">2</span>Answer in 30s</li>
+          <li class="paper"><span class="step-no">3</span>Check your score</li>
         </ol>
-        <!-- Decorative SVG collage: every piece is torn paper -->
+
         <svg class="collage enter enter-4" viewBox="0 0 360 300" role="img" aria-labelledby="collageTitle">
           <title id="collageTitle">Paper collage of a quiz sheet, a pencil, a timer sticker and a sticky note</title>
-          <!-- quiz sheet -->
+
           <g transform="rotate(-5 160 160)">
             <rect x="46" y="34" width="228" height="236" rx="4" fill="#fff" filter="url(#torn)"/>
             <rect x="52" y="40" width="216" height="224" rx="3" fill="#fffaf0" filter="url(#torn-fine)"/>
-            <rect x="72" y="62" width="150" height="10" rx="5" fill="#2a1826"/>
-            <rect x="72" y="80" width="104" height="7" rx="3.5" fill="#5e4a5a" opacity=".55"/>
-            <rect x="72" y="104" width="176" height="30" rx="8" fill="#fff" stroke="#2a1826" stroke-width="2.5"/>
-            <rect x="72" y="144" width="176" height="30" rx="8" fill="#6cc9a1" stroke="#2a1826" stroke-width="2.5"/>
-            <rect x="72" y="184" width="176" height="30" rx="8" fill="#fff" stroke="#2a1826" stroke-width="2.5"/>
-            <path d="M222 152l7 7 13-14" fill="none" stroke="#2a1826" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="82" y="116" width="80" height="6" rx="3" fill="#5e4a5a" opacity=".5"/>
-            <rect x="82" y="156" width="96" height="6" rx="3" fill="#2a1826" opacity=".7"/>
-            <rect x="82" y="196" width="64" height="6" rx="3" fill="#5e4a5a" opacity=".5"/>
+            <rect x="72" y="62" width="150" height="10" rx="5" fill="#2b2420"/>
+            <rect x="72" y="80" width="104" height="7" rx="3.5" fill="#5c5048" opacity=".55"/>
+            <rect x="72" y="104" width="176" height="30" rx="8" fill="#fff" stroke="#2b2420" stroke-width="2.5"/>
+            <rect x="72" y="144" width="176" height="30" rx="8" fill="#6cc9a1" stroke="#2b2420" stroke-width="2.5"/>
+            <rect x="72" y="184" width="176" height="30" rx="8" fill="#fff" stroke="#2b2420" stroke-width="2.5"/>
+            <path d="M222 152l7 7 13-14" fill="none" stroke="#2b2420" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="82" y="116" width="80" height="6" rx="3" fill="#5c5048" opacity=".5"/>
+            <rect x="82" y="156" width="96" height="6" rx="3" fill="#2b2420" opacity=".7"/>
+            <rect x="82" y="196" width="64" height="6" rx="3" fill="#5c5048" opacity=".5"/>
             <rect x="118" y="24" width="84" height="22" fill="#f8ecc4" opacity=".8" transform="rotate(-4 160 35)" filter="url(#torn-fine)"/>
           </g>
-          <!-- pencil -->
+
           <g transform="rotate(38 220 230)" filter="url(#torn-fine)">
             <rect x="150" y="222" width="120" height="18" fill="#e9b949"/>
             <rect x="150" y="222" width="120" height="6" fill="#f3cf6e"/>
             <rect x="140" y="222" width="12" height="18" fill="#b8b2a6"/>
             <rect x="124" y="222" width="17" height="18" rx="4" fill="#f2899a"/>
             <path d="M270 222l26 9-26 9z" fill="#f1d3a1"/>
-            <path d="M287 228l9 3-9 3z" fill="#2a1826"/>
+            <path d="M287 228l9 3-9 3z" fill="#2b2420"/>
           </g>
-          <!-- timer sticker (wobbles on twos) -->
+
           <g class="wobble">
             <circle cx="292" cy="72" r="38" fill="#fff" filter="url(#torn)"/>
             <circle cx="292" cy="72" r="33" fill="#f2643c" filter="url(#torn-fine)"/>
-            <text x="292" y="82" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="30" fill="#2a1826">30s</text>
+            <text x="292" y="82" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="30" fill="#2b2420">30s</text>
           </g>
-          <!-- sticky note -->
+
           <g transform="rotate(8 70 236)">
             <rect x="20" y="196" width="88" height="80" fill="#f8dc7c" filter="url(#torn-fine)"/>
-            <text x="64" y="248" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="34" fill="#2a1826">A+</text>
+            <text x="64" y="248" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="34" fill="#2b2420">A+</text>
           </g>
-          <!-- little stars -->
+
           <path d="M22 70l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#6cc9a1" filter="url(#torn-fine)"/>
           <path d="M318 214l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z" fill="#e9b949" filter="url(#torn-fine)"/>
         </svg>
       </section>
 
-      <!-- Sign-up: only what the quiz needs -->
       <section class="card lined signup-card enter enter-4" id="signup" aria-labelledby="signupTitle">
         <span class="tape" aria-hidden="true"></span>
         <h2 id="signupTitle">Create your player</h2>
-        <p class="hint">Six quick fields. Errors show under each one.</p>
+        <p class="hint">Takes about 20 seconds.</p>
         <p class="notice" id="draftNotice" hidden>We kept what you typed earlier in this tab.</p>
 
         <form id="signupForm" novalidate>
@@ -153,13 +152,13 @@
               </div>
               <div class="strength-row">
                 <div class="strength" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-                <p class="strength-label" id="strengthLabel" aria-live="polite">Strength: –</p>
+                <p class="strength-label" id="strengthLabel" aria-live="polite">Strength: none</p>
               </div>
               <ul class="rules" id="pwRules" aria-label="Password needs">
                 <li data-rule="length">8+ chars</li>
-                <li data-rule="upper">A–Z</li>
-                <li data-rule="lower">a–z</li>
-                <li data-rule="digit">0–9</li>
+                <li data-rule="upper">A-Z</li>
+                <li data-rule="lower">a-z</li>
+                <li data-rule="digit">0-9</li>
                 <li data-rule="symbol">symbol</li>
               </ul>
               <p class="error" id="err-password" aria-live="polite"></p>
@@ -173,9 +172,21 @@
                   <label class="choice"><input type="radio" name="topic" value="css"> CSS3</label>
                   <label class="choice"><input type="radio" name="topic" value="js"> JavaScript</label>
                   <label class="choice"><input type="radio" name="topic" value="mixed"> Mixed</label>
+                  <label class="choice"><input type="radio" name="topic" value="pdf"> My PDF</label>
                 </div>
               </fieldset>
               <p class="error" id="err-topic" aria-live="polite"></p>
+            </div>
+
+            <div class="field full pdf-field" id="pdfField" hidden>
+              <label class="dropzone" id="dropzone" for="pdfFile">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg>
+                <span class="dz-title">Drop your PDF here or click to choose</span>
+                <span class="dz-hint">Notes or a chapter with normal text. Max 15 MB. It stays on your computer.</span>
+              </label>
+              <input type="file" id="pdfFile" name="pdfFile" class="visually-hidden" accept="application/pdf,.pdf" aria-describedby="pdfStatus err-pdfFile">
+              <p class="pdf-status" id="pdfStatus" aria-live="polite"></p>
+              <p class="error" id="err-pdfFile" aria-live="polite"></p>
             </div>
 
             <div class="field full">
@@ -190,7 +201,7 @@
           </div>
 
           <div class="btn-row form-actions">
-            <button type="submit" class="btn">Start quiz →</button>
+            <button type="submit" class="btn">Start quiz</button>
             <button type="reset" class="btn btn-ghost" id="resetBtn">Clear</button>
           </div>
           <p class="form-note">Your name and score are saved only on this device.</p>
@@ -199,11 +210,9 @@
       </section>
     </div>
 
-    <!-- Topics table + paper collage -->
     <section class="section reveal" aria-labelledby="topicsTitle">
       <div class="section-head">
-        <span class="eyebrow">Topics</span>
-        <h2 id="topicsTitle">What's in the box</h2>
+        <h2 id="topicsTitle">Quiz topics</h2>
       </div>
       <div class="card table-card tilt-l">
           <div class="table-wrap">
@@ -221,18 +230,17 @@
                 <tr><td>HTML5</td><td>Semantics, forms, ARIA</td><td>8</td><td><span class="pill pill-easy">Beginner</span></td></tr>
                 <tr><td>CSS3</td><td>Box model, Flexbox, Grid, media queries</td><td>8</td><td><span class="pill pill-mid">Intermediate</span></td></tr>
                 <tr><td>JavaScript</td><td>DOM, storage, fetch, errors</td><td>8</td><td><span class="pill pill-mid">Intermediate</span></td></tr>
-                <tr><td>Mixed</td><td>A bit of everything</td><td>5–10</td><td><span class="pill">Any</span></td></tr>
+                <tr><td>Mixed</td><td>A bit of everything</td><td>5 to 10</td><td><span class="pill">Any</span></td></tr>
+                <tr><td>My PDF</td><td>Whatever your PDF covers</td><td>Up to 10</td><td><span class="pill">Any</span></td></tr>
               </tbody>
             </table>
           </div>
         </div>
     </section>
 
-    <!-- FAQ: sticky notes (jQuery accordion) -->
     <section class="section reveal" aria-labelledby="faqTitle">
       <div class="section-head">
-        <span class="eyebrow">FAQ</span>
-        <h2 id="faqTitle">Good questions</h2>
+        <h2 id="faqTitle">FAQ</h2>
       </div>
       <div class="faq">
         <article class="sticky yellow faq-item tilt-l">
@@ -253,6 +261,15 @@
           </h3>
           <div class="faq-a" id="faq2"><p>You carry on from the same question with the same answers and time left, because progress is saved in sessionStorage.</p></div>
         </article>
+        <article class="sticky yellow faq-item tilt-r">
+          <h3>
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq4">
+              How does the PDF quiz work?
+              <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </h3>
+          <div class="faq-a" id="faq4"><p>It reads the text in your PDF and turns sentences into fill in the blank questions, with the other options taken from words in the same PDF. It all runs in your browser, so the file is never sent anywhere. Scanned PDFs (photos of pages) have no text, so they won't work.</p></div>
+        </article>
         <article class="sticky pink faq-item tilt-l">
           <h3>
             <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq3">
@@ -260,7 +277,7 @@
               <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
           </h3>
-          <div class="faq-a" id="faq3"><p>Yes. Press <kbd>1</kbd>–<kbd>4</kbd> to answer, <kbd>→</kbd> next, <kbd>←</kbd> back. Every control is reachable with <kbd>Tab</kbd>.</p></div>
+          <div class="faq-a" id="faq3"><p>Yes. Press <kbd>1</kbd> to <kbd>4</kbd> to answer and the arrow keys to move between questions. Every control is reachable with <kbd>Tab</kbd>.</p></div>
         </article>
       </div>
     </section>
@@ -268,7 +285,7 @@
 
   <footer class="site-footer">
     <div class="inner">
-      <p>© <span id="year">2026</span> QuizNest · Built for MCS3014 Teachers Assessment 1</p>
+      <p>QuizNest, MCS3014 Teachers Assessment 1 (<span id="year">2026</span>)</p>
       <p id="browserInfo"></p>
     </div>
   </footer>
@@ -278,6 +295,7 @@
   <script src="js/vendor/jquery-3.7.1.min.js"></script>
   <script src="js/common.js"></script>
   <script src="js/jquery-features.js"></script>
+  <script src="js/pdf-quiz.js"></script>
   <script src="js/validation.js"></script>
 </body>
 </html>

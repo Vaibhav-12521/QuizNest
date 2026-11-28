@@ -1,30 +1,3 @@
-/* =====================================================================
-   QuizNest – style.css  ·  "Paper cutout" design system
-   Inspired by the paper-cutout style of illodev/drawn-by-code:
-   torn paper with a white fibre edge, a short pasted-paper shadow
-   (always down-right), grain over everything, Patrick Hand lettering,
-   orange marker underlines, ink #2a1826 – never pure black, no soft
-   gradients.
-   ---------------------------------------------------------------------
-   1.  Fonts & design tokens
-   2.  Base, wallpaper & grain
-   3.  Layout primitives
-   4.  Paper pieces (sheet, sticky note, tape, marker)
-   5.  Header / navigation / mobile dropdown
-   6.  Buttons, icon buttons, tooltips
-   7.  Home: hero, sign-up, steps, topics, collage, FAQ
-   8.  Forms
-   9.  Quiz
-   10. Results
-   11. Footer, toast, offline banner, dialog
-   12. Motion
-   13. Hover (mouse / trackpad only)
-   14. Responsive breakpoints (mobile-first)
-   15. Accessibility & fallbacks
-   Layout: Flexbox + CSS Grid. Motion: transform / opacity only.
-   ===================================================================== */
-
-/* ---------- 1. Fonts & tokens ---------- */
 @font-face {
   font-family: "Patrick Hand";
   src: url("../assets/fonts/patrick-hand-latin.woff2") format("woff2");
@@ -34,10 +7,7 @@
 }
 
 :root {
-  /* Breakpoints used in section 14 (mobile-first):
-     xs 320 · sm 481 · 600 · md 768 · lg 1024 · xl 1440 · 2xl 1920 */
 
-  /* Typography */
   --font-hand: "Patrick Hand", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
   --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
   --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
@@ -49,7 +19,6 @@
   --fs-h2: clamp(1.9rem, 1.5rem + 1.6vw, 2.8rem);
   --fs-h1: clamp(2.6rem, 1.7rem + 4vw, 5.2rem);
 
-  /* Spacing */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -64,20 +33,18 @@
   --section-gap: clamp(3rem, 2rem + 3vw, 5.5rem);
   --container: 1120px;
 
-  /* Radius: slightly irregular, like hand-cut corners */
   --radius-sm: 9px 12px 8px 11px / 11px 8px 12px 9px;
   --radius-md: 14px 18px 13px 17px / 17px 13px 18px 14px;
   --radius-pill: 999px;
 
-  /* Paper colours (pieces keep these in both themes) */
-  --ink: #2a1826;
-  --ink-soft: #5e4a5a;
-  --ink-line: rgb(42 24 38 / 0.13);
+  --ink: #2b2420;
+  --ink-soft: #5c5048;
+  --ink-line: rgb(43 36 32 / 0.13);
   --cream: #f4ecda;
   --sheet-cream: #fffaf0;
   --edge: #ffffff;
   --orange: #f2643c;
-  --orange-ink: #b23c17;            /* orange text on cream: 5.2:1 */
+  --orange-ink: #b23c17;
   --mint: #6cc9a1;
   --mint-soft: #c4ead8;
   --mint-ink: #1d6e4c;
@@ -88,12 +55,10 @@
   --red-paper: #ea7a68;
   --red-ink: #b42a1f;
   --navy: #2f3f7a;
-  --aubergine: #3a2146;
   --wood: #d6a466;
   --wood-dark: #c08d52;
-  --paper-shadow: rgb(42 24 38 / 0.24);
+  --paper-shadow: rgb(43 36 32 / 0.24);
 
-  /* Wall (page background) context – light */
   --wall: #efe4cc;
   --wall-motif: #e2d2b0;
   --fg: var(--ink);
@@ -101,15 +66,13 @@
   --accent-text: var(--orange-ink);
   --focus: var(--orange-ink);
 
-  /* Motion */
   --dur-fast: 140ms;
   --dur-base: 220ms;
   --dur-slow: 320ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --on-twos: steps(2, jump-end);    /* stop-motion: change drawing every other frame */
+  --on-twos: steps(2, jump-end);
 
-  /* Z-index */
   --z-sticky: 40;
   --z-dropdown: 50;
   --z-toast: 70;
@@ -120,19 +83,17 @@
   color-scheme: light;
 }
 
-/* Dark theme: aubergine wall, the paper pieces stay paper */
 :root[data-theme="dark"] {
-  --wall: #3a2146;
-  --wall-motif: #45284f;
+  --wall: #262220;
+  --wall-motif: #302b28;
   --fg: #f4ecda;
-  --fg-muted: #e0d0da;
-  --accent-text: #f0c35a;           /* yellow on aubergine: 8:1 */
+  --fg-muted: #d8cfc4;
+  --accent-text: #f0c35a;
   --focus: #f0c35a;
-  --paper-shadow: rgb(16 6 20 / 0.5);
+  --paper-shadow: rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }
 
-/* Anything printed on paper uses ink, whatever the wall is */
 .card, .paper, .sticky {
   --fg: var(--ink);
   --fg-muted: var(--ink-soft);
@@ -141,7 +102,6 @@
   color: var(--fg);
 }
 
-/* ---------- 2. Base, wallpaper & grain ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: 100px; -webkit-text-size-adjust: 100%; }
 html, body { margin: 0; }
@@ -157,7 +117,6 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  /* Printed wallpaper: a small repeating flower-and-dot motif */
   background-color: var(--wall);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='%23000' fill-opacity='0.07'%3E%3Ccircle cx='14' cy='12' r='2.2'/%3E%3Ccircle cx='10' cy='16' r='2.2'/%3E%3Ccircle cx='18' cy='16' r='2.2'/%3E%3Ccircle cx='14' cy='20' r='2.2'/%3E%3Ccircle cx='42' cy='42' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 56px 56px;
@@ -166,7 +125,6 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='%23fff' fill-opacity='0.06'%3E%3Ccircle cx='14' cy='12' r='2.2'/%3E%3Ccircle cx='10' cy='16' r='2.2'/%3E%3Ccircle cx='18' cy='16' r='2.2'/%3E%3Ccircle cx='14' cy='20' r='2.2'/%3E%3Ccircle cx='42' cy='42' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* Paper grain over the whole page, text included (one static layer) */
 body::after {
   content: "";
   position: fixed;
@@ -175,7 +133,7 @@ body::after {
   pointer-events: none;
   opacity: 0.22;
   mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.09 0 0 0 0 0.15 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.14 0 0 0 0 0.12 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 :root[data-theme="dark"] body::after { opacity: 0.3; mix-blend-mode: soft-light; }
 
@@ -225,7 +183,6 @@ b, strong { font-weight: 700; }
 }
 .skip-link:focus { transform: none; }
 
-/* ---------- 3. Layout primitives ---------- */
 main, .container {
   width: min(100% - 2 * var(--gutter), var(--container));
   margin-inline: auto;
@@ -245,12 +202,6 @@ main:focus { outline: none; }
   margin-bottom: var(--space-1);
 }
 
-/* ---------- 4. Paper pieces ----------
-   A piece = transparent box + two pseudo layers:
-   ::before  the white fibre edge, torn, with the pasted shadow (down-right)
-   ::after   the coloured paper, torn a little finer, inset from the edge
-   The SVG filters #torn / #torn-fine live in each page (fixed seeds, so
-   the tear never changes between frames). */
 .card, .paper, .sticky {
   --sheet: var(--sheet-cream);
   position: relative;
@@ -278,7 +229,6 @@ main:focus { outline: none; }
 }
 .card { padding: clamp(1.2rem, 0.9rem + 1.2vw, 2rem); }
 
-/* Sticky notes: coloured paper, no white edge, a softer shadow */
 .sticky { padding: var(--space-5); }
 .sticky::before { background: var(--sheet); inset: 0; }
 .sticky::after { display: none; }
@@ -286,20 +236,17 @@ main:focus { outline: none; }
 .sticky.mint   { --sheet: var(--sticky-mint); }
 .sticky.pink   { --sheet: var(--sticky-pink); }
 
-/* Lined notebook paper */
 .lined::after {
   background:
     repeating-linear-gradient(180deg, transparent 0 31px, rgb(47 63 122 / 0.13) 31px 32px),
     var(--sheet);
 }
 
-/* Slight tilts, like pieces pasted by hand */
 .tilt-l  { rotate: -0.8deg; }
 .tilt-r  { rotate: 0.7deg; }
 .tilt-l2 { rotate: -1.6deg; }
 .tilt-r2 { rotate: 1.4deg; }
 
-/* Translucent tape holding a sheet */
 .tape {
   position: absolute;
   top: -14px;
@@ -309,14 +256,13 @@ main:focus { outline: none; }
   translate: -50% 0;
   rotate: -3deg;
   background: rgb(248 236 196 / 0.72);
-  box-shadow: 0 1px 0 rgb(42 24 38 / 0.08);
+  box-shadow: 0 1px 0 rgb(43 36 32 / 0.08);
   filter: url(#torn-fine);
   z-index: 2;
   pointer-events: none;
 }
 .tape.right { left: auto; right: 22px; translate: 0 0; rotate: 6deg; width: 80px; }
 
-/* Orange marker underline, drawn once */
 .marker { position: relative; display: inline-block; white-space: nowrap; }
 .marker::after {
   content: "";
@@ -331,7 +277,6 @@ main:focus { outline: none; }
 }
 h1 .marker, h2 .marker { isolation: isolate; }
 
-/* ---------- 5. Header / navigation ---------- */
 .site-header {
   position: sticky;
   top: 0;
@@ -372,7 +317,7 @@ h1 .marker, h2 .marker { isolation: isolate; }
 }
 .nav-links a {
   position: relative;
-  isolation: isolate;               /* keeps the marker underline behind the text */
+  isolation: isolate;
   display: block;
   padding: var(--space-1) var(--space-3);
   font-family: var(--font-hand);
@@ -392,7 +337,6 @@ h1 .marker, h2 .marker { isolation: isolate; }
 }
 .nav-actions { display: flex; align-items: center; gap: var(--space-2); }
 
-/* ---------- 6. Buttons, icon buttons, tooltips ---------- */
 .btn {
   --sheet: var(--orange);
   position: relative;
@@ -464,7 +408,6 @@ h1 .marker, h2 .marker { isolation: isolate; }
 :root[data-theme="dark"] .icon-sun { display: block; }
 :root[data-theme="dark"] .icon-moon { display: none; }
 
-/* Tooltip: a little paper label */
 [data-tooltip]::after {
   content: attr(data-tooltip);
   position: absolute;
@@ -487,14 +430,12 @@ h1 .marker, h2 .marker { isolation: isolate; }
 [data-tooltip]:focus-visible::after { opacity: 1; transform: translateX(-50%) rotate(-2deg); }
 [data-tooltip-align="end"]:focus-visible::after { transform: rotate(-2deg); }
 
-/* ---------- 7. Home ---------- */
 .hero { display: grid; gap: var(--space-10); align-items: start; padding-top: var(--space-4); }
 .hero > * { min-width: 0; }
 .hero-copy { padding-top: var(--space-2); }
 .hero h1 { max-width: 12ch; margin-bottom: var(--space-4); }
 .hero .lead { font-size: var(--fs-lg); color: var(--fg-muted); max-width: 46ch; }
 
-/* Three steps as paper tickets */
 .steps {
   list-style: none;
   padding: 0;
@@ -521,17 +462,14 @@ h1 .marker, h2 .marker { isolation: isolate; }
   flex-shrink: 0;
 }
 
-/* Sign-up sheet */
 .signup-card { padding-top: clamp(1.6rem, 1.2rem + 1.2vw, 2.4rem); }
 .signup-card h2 { margin-bottom: 0; }
 .signup-card > .hint { margin-bottom: var(--space-5); }
 
-/* Topics: table + collage */
-.collage { display: none; width: 100%; max-width: 380px; margin-top: var(--space-10); overflow: visible; }   /* shown from 1024px, beside the sign-up sheet */
+.collage { display: none; width: 100%; max-width: 380px; margin-top: var(--space-10); overflow: visible; }
 .collage .wobble { transform-box: fill-box; transform-origin: center; animation: wobble 1.6s var(--on-twos) infinite; }
 @keyframes wobble { 50% { transform: rotate(4deg) translateY(-2px); } }
 
-/* Tables: a printed sheet */
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .table-card { padding: var(--space-2) 0; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -561,7 +499,6 @@ td.name-cell { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 .pill-easy { background: var(--mint); }
 .pill-mid  { background: var(--sticky-yellow); }
 
-/* FAQ: sticky notes */
 .faq { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); align-items: start; }
 .faq-item { padding: 0; }
 .faq-item h3 { margin: 0; }
@@ -586,7 +523,6 @@ td.name-cell { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 .faq-a { display: none; padding: 0 var(--space-5) var(--space-5); color: var(--ink); }
 .faq-a p { margin: 0; }
 
-/* ---------- 8. Forms ---------- */
 .form-layout { display: grid; grid-template-columns: 1fr; gap: var(--space-2) var(--space-5); }
 .field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
 .field.full { grid-column: 1 / -1; }
@@ -601,7 +537,7 @@ input[type="date"], input[type="number"], select, textarea {
   min-height: 48px;
   padding: 0.65rem 0.9rem;
   font: inherit;
-  font-size: 16px;                   /* stops iOS zooming on focus */
+  font-size: 16px;
   color: var(--ink);
   background: #ffffff;
   border: 2px solid var(--ink);
@@ -618,7 +554,6 @@ input[type="date"], input[type="number"], select, textarea {
 :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--red-ink); box-shadow: 0 0 0 3px var(--sticky-pink); }
 textarea { min-height: 112px; resize: vertical; }
 
-/* Choice chips: little paper tags */
 .choice-row, .stars { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
 .choice {
   position: relative;
@@ -653,7 +588,6 @@ textarea { min-height: 112px; resize: vertical; }
 .choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 4px; }
 .choice:has(input[aria-invalid="true"]) { background: var(--sticky-pink); }
 
-/* Range slider: a marker line with a round sticker */
 .range-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
 .range-head output {
   font-family: var(--font-hand);
@@ -724,7 +658,6 @@ input[type="range"]:focus-visible { outline: 3px solid var(--focus); outline-off
   cursor: pointer;
 }
 
-/* Password strength: four marker dashes + tiny rule tags */
 .strength-row { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-1); }
 .strength { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .strength span { height: 6px; border-radius: 4px; background: var(--ink-line); position: relative; overflow: hidden; }
@@ -752,6 +685,32 @@ input[type="range"]:focus-visible { outline: 3px solid var(--focus); outline-off
 .rules li.ok { background: var(--mint); color: var(--ink); }
 .rules li.ok::before { content: "✓ "; }
 
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-6) var(--space-4);
+  border: 2.5px dashed var(--ink);
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 0.6);
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease, transform var(--dur-fast) var(--on-twos);
+}
+.dropzone .dz-title { font-family: var(--font-hand); font-size: 1.35rem; line-height: 1.2; }
+.dropzone .dz-hint { font-size: var(--fs-sm); color: var(--ink-soft); max-width: 40ch; }
+.dropzone.is-over { background: var(--sticky-yellow); transform: rotate(-0.6deg); }
+.dropzone.is-busy { background: var(--sticky-yellow); cursor: progress; }
+.dropzone.is-busy .dz-title::after { content: ""; display: inline-block; width: 0.9em; height: 0.9em; margin-left: 0.4em; vertical-align: -0.1em; border: 2.5px solid var(--ink); border-right-color: transparent; border-radius: 50%; animation: spin 0.8s steps(8) infinite; }
+.dropzone.is-ready { background: var(--sticky-mint); border-style: solid; }
+.dropzone.is-error { background: var(--sticky-pink); }
+.pdf-field:has(input:focus-visible) .dropzone { outline: 3px solid var(--focus); outline-offset: 4px; }
+.pdf-status { margin: 0; font-weight: 600; color: var(--mint-ink); }
+.pdf-status:empty { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
 .notice {
   padding: var(--space-2) var(--space-4);
   margin-bottom: var(--space-4);
@@ -763,7 +722,6 @@ input[type="range"]:focus-visible { outline: 3px solid var(--focus); outline-off
   max-width: none;
 }
 
-/* ---------- 9. Quiz ---------- */
 .quiz-shell { width: 100%; max-width: 1180px; margin-inline: auto; }
 .state-wrap { max-width: 680px; margin-inline: auto; }
 
@@ -795,7 +753,6 @@ input[type="range"]:focus-visible { outline: 3px solid var(--focus); outline-off
 }
 .timer.low { --sheet: var(--red-paper); }
 
-/* Progress: an orange marker line along a ruler */
 .progress {
   position: relative;
   height: 14px;
@@ -819,6 +776,7 @@ input[type="range"]:focus-visible { outline: 3px solid var(--focus); outline-off
 .question-card { padding: clamp(1.4rem, 1rem + 1.6vw, 2.5rem); }
 .question-card h2 { font-size: clamp(1.7rem, 1.35rem + 1.3vw, 2.4rem); line-height: 1.1; margin-bottom: var(--space-6); }
 .question-card h2:focus { outline: none; }
+.question-card h2.long { font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.8rem); line-height: 1.2; }
 
 .options { display: grid; grid-template-columns: 1fr; gap: var(--space-4); }
 .option {
@@ -860,11 +818,9 @@ input[type="range"]:focus-visible { outline: 3px solid var(--focus); outline-off
 .answer-status { margin-top: var(--space-4); font-family: var(--font-hand); font-size: 1.15rem; }
 .quiz-nav { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-6); flex-wrap: wrap; }
 
-/* Question swap – quick crossfade with a little blur (jQuery fadeTo) */
 .question-card { transition: filter var(--dur-fast) ease; }
 .question-card.is-swapping { filter: blur(2px); }
 
-/* Question map on a sticky note */
 .quiz-aside h2 { font-size: 1.7rem; margin-bottom: var(--space-3); }
 .q-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: var(--space-2); }
 .q-dot {
@@ -908,14 +864,12 @@ kbd {
 .state-panel .btn-row { justify-content: center; }
 .state-panel h1 { font-size: var(--fs-h2); }
 
-/* Loading: paper strips that flicker on twos (no gradients) */
 .skeleton { display: grid; gap: var(--space-3); }
 .skeleton div { height: 60px; border-radius: var(--radius-md); background: var(--ink-line); animation: flicker 0.9s var(--on-twos) infinite; }
 .skeleton div:first-child { height: 34px; width: 70%; }
 .skeleton div:nth-child(odd) { animation-delay: 0.2s; }
 @keyframes flicker { 50% { opacity: 0.45; } }
 
-/* ---------- 10. Results ---------- */
 .result-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-6); }
 .result-hero h1 { font-size: clamp(2.3rem, 1.8rem + 2vw, 3.6rem); margin-bottom: var(--space-2); }
 .result-hero p { margin-inline: auto; }
@@ -975,13 +929,11 @@ kbd {
   background: rgb(255 255 255 / 0.75);
 }
 
-/* ---------- 11. Footer, toast, offline banner, dialog ---------- */
 .site-footer {
   margin-top: var(--space-8);
   padding: var(--space-6) 0 calc(var(--space-6) + env(safe-area-inset-bottom));
   color: var(--ink);
   font-size: var(--fs-sm);
-  /* wooden desk edge with grain */
   background:
     repeating-linear-gradient(176deg, transparent 0 9px, rgb(120 72 30 / 0.12) 9px 10px, transparent 10px 23px, rgb(120 72 30 / 0.08) 23px 24px),
     var(--wood);
@@ -1008,7 +960,7 @@ kbd {
   padding: var(--space-3) var(--space-5);
   font-family: var(--font-hand);
   font-size: 1.25rem;
-  display: none;                      /* jQuery fadeIn / fadeOut */
+  display: none;
   z-index: var(--z-toast);
 }
 
@@ -1029,7 +981,6 @@ kbd {
 }
 .offline-banner.show { display: block; }
 
-/* Dialog: a sheet of paper with tape */
 .qn-dialog {
   width: min(440px, 100% - 2rem);
   padding: 0;
@@ -1048,7 +999,7 @@ kbd {
 .qn-dialog:not([open]) { opacity: 0; transform: scale(0.97) rotate(-1deg); transition-duration: var(--dur-fast); }
 @starting-style { .qn-dialog[open] { opacity: 0; transform: translateY(14px) rotate(2deg) scale(0.97); } }
 .qn-dialog::backdrop {
-  background: rgb(42 24 38 / 0.45);
+  background: rgb(43 36 32 / 0.45);
   opacity: 1;
   transition: opacity var(--dur-base) var(--ease-out), overlay var(--dur-base) allow-discrete, display var(--dur-base) allow-discrete;
 }
@@ -1060,7 +1011,6 @@ kbd {
 .dialog-actions { display: flex; gap: var(--space-3); justify-content: flex-end; margin-top: var(--space-6); flex-wrap: wrap; }
 .dialog-actions .btn { min-width: 110px; }
 
-/* ---------- 12. Motion ---------- */
 @view-transition { navigation: auto; }
 ::view-transition-old(root) { animation: vt-out 140ms var(--ease-out) both; }
 ::view-transition-new(root) { animation: vt-in 260ms var(--ease-out) both; }
@@ -1072,7 +1022,6 @@ html.theme-switching::view-transition-new(root) { animation: vt-fade 280ms ease 
 html.theme-switching::view-transition-old(root) { animation-direction: reverse; }
 @keyframes vt-fade { from { opacity: 0; } }
 
-/* Entrance: pieces land like paper being placed (once per visit) */
 .enter { animation: place 520ms var(--ease-out) both; }
 .enter-1 { animation-delay: 0ms; }
 .enter-2 { animation-delay: 90ms; }
@@ -1080,17 +1029,13 @@ html.theme-switching::view-transition-old(root) { animation-direction: reverse; 
 .enter-4 { animation-delay: 220ms; }
 @keyframes place { from { opacity: 0; transform: translateY(16px) rotate(-1.5deg); } }
 
-/* Marker draws itself after the heading lands */
 .marker::after { animation: draw 600ms steps(6, jump-end) 380ms both; }
 @keyframes draw { from { clip-path: inset(0 100% 0 0); } }
 
-/* Scroll reveal (only with JS running) */
 html.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out); }
 html.js .reveal.is-visible { opacity: 1; transform: none; }
 
-/* ---------- 13. Hover (mouse / trackpad only) ---------- */
 @media (hover: hover) and (pointer: fine) {
-  /* Paper lifts on twos – a stop-motion nudge, not a smooth glide */
   .btn:hover:not(:disabled) { transform: translate(-1px, -2px) rotate(-1deg); }
   .icon-btn:hover { transform: translate(-1px, -2px) rotate(-6deg); }
   .choice:hover:not(:has(input:checked)) { transform: translate(-1px, -2px) rotate(-1deg); }
@@ -1104,9 +1049,6 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
   [data-tooltip-align="end"]:hover::after { transform: rotate(-2deg); }
 }
 
-/* ---------- 14. Responsive breakpoints (mobile-first) ---------- */
-
-/* Small mobile 320–480 */
 @media screen and (max-width: 480px) {
   th, td { padding: var(--space-3) var(--space-4); }
   caption { padding-inline: var(--space-4); }
@@ -1119,7 +1061,6 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
   .steps { gap: var(--space-3); }
 }
 
-/* Mobile navigation (below 768): a paper slip that drops from the menu button */
 @media screen and (max-width: 767px) {
   .icon-btn.nav-toggle { display: inline-grid; }
   .nav-bar { position: relative; }
@@ -1154,7 +1095,6 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
   .nav-links a[aria-current="page"]::after { left: var(--space-3); right: auto; width: 4.5em; }
 }
 
-/* 600+: two-column form, 2×2 answers, row layout for the score */
 @media screen and (min-width: 600px) {
   .form-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1163,12 +1103,10 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
   .result-hero .stats, .result-hero .btn-row { justify-content: flex-start; }
 }
 
-/* Tablet 768–1023 */
 @media screen and (min-width: 768px) {
   .site-header { padding-top: var(--space-4); }
 }
 
-/* Laptop 1024–1439: sign-up sits beside the hero text */
 @media screen and (min-width: 1024px) {
   :root { --container: 1200px; }
   .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--space-12); padding-top: var(--space-10); }
@@ -1182,14 +1120,12 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
   .review-list li { break-inside: avoid; }
 }
 
-/* Desktop 1440–1919 */
 @media screen and (min-width: 1440px) {
   :root { --container: 1320px; }
   .quiz-layout { grid-template-columns: minmax(0, 1fr) 340px; }
   .collage { max-width: 420px; }
 }
 
-/* Ultra-wide 1920+ */
 @media screen and (min-width: 1920px) {
   :root { --container: 1560px; }
   html { font-size: 106.25%; }
@@ -1197,7 +1133,6 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
   .collage { max-width: 480px; }
 }
 
-/* ---------- 15. Accessibility & fallbacks ---------- */
 @media (forced-colors: active) {
   .card, .paper, .sticky, .btn, .option, .choice, .q-dot { border: 2px solid CanvasText; }
   .card::before, .card::after, .paper::before, .paper::after, .sticky::before, .btn::before, .btn::after { display: none; }
