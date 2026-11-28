@@ -1,7 +1,8 @@
 /* =========================================================
    validation.js – custom validation for the sign-up form
+   - 6 input types: text, email, tel, password, radio, range
    - Visible error messages for empty fields, email/phone format,
-     password strength, date, number range, radio and checkbox
+     password strength, topic and question range
    - try...catch around submission
    - Form draft saved in sessionStorage (password is never saved)
    ========================================================= */
@@ -78,18 +79,6 @@
       if (!PHONE_RE.test(v)) return 'Enter a 10-digit mobile number starting with 6, 7, 8 or 9.';
       return '';
     },
-    dob(value) {
-      if (!value) return 'Please choose your date of birth.';
-      const date = new Date(value);
-      if (Number.isNaN(date.getTime())) throw new Error('Date of birth could not be read');
-      const today = new Date();
-      if (date > today) return 'Date of birth cannot be in the future.';
-      let age = today.getFullYear() - date.getFullYear();
-      const m = today.getMonth() - date.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < date.getDate())) age--;
-      if (age < 10 || age > 100) return 'You must be between 10 and 100 years old.';
-      return '';
-    },
     password(value) {
       if (!value) return 'Please create a password.';
       const rules = checkPassword(value);
@@ -101,20 +90,14 @@
       if (!rules.symbol) missing.push('a symbol');
       return missing.length ? `Password is too weak. Add ${missing.join(', ')}.` : '';
     },
-    level(value) {
-      return value ? '' : 'Please choose your level.';
-    },
-    questionCount(value) {
-      if (value === '') return 'Please enter how many questions you want.';
-      const n = Number(value);
-      if (!Number.isInteger(n) || n < 5 || n > 10) return 'Choose a whole number from 5 to 10.';
-      return '';
-    },
     topic() {
       return form.querySelector('input[name="topic"]:checked') ? '' : 'Please pick a topic.';
     },
-    terms() {
-      return document.getElementById('terms').checked ? '' : 'Please accept to continue.';
+    questionCount(value) {
+      const n = Number(value);
+      if (value === '' || !Number.isInteger(n)) throw new Error('Question count is not a number');
+      if (n < 5 || n > 10) return 'Choose from 5 to 10 questions.';
+      return '';
     }
   };
 
@@ -134,7 +117,7 @@
   }
 
   function getValue(name) {
-    if (name === 'topic' || name === 'terms') return '';
+    if (name === 'topic') return '';
     return document.getElementById(name).value;
   }
 
@@ -158,11 +141,8 @@
       fullName: form.fullName.value,
       email: form.email.value,
       phone: form.phone.value,
-      dob: form.dob.value,
-      level: form.level.value,
       questionCount: form.questionCount.value,
-      topic: (form.querySelector('input[name="topic"]:checked') || {}).value || '',
-      terms: form.terms.checked
+      topic: (form.querySelector('input[name="topic"]:checked') || {}).value || ''
       // password is deliberately NOT stored
     };
     Store.set(DRAFT_KEY, draft, SESSION());
@@ -171,16 +151,24 @@
   function restoreDraft() {
     const draft = Store.get(DRAFT_KEY, null, SESSION());
     if (!draft) return;
-    ['fullName', 'email', 'phone', 'dob', 'level', 'questionCount'].forEach(name => {
+    ['fullName', 'email', 'phone', 'questionCount'].forEach(name => {
       if (draft[name]) form[name].value = draft[name];
     });
     if (draft.topic) {
       const radio = form.querySelector(`input[name="topic"][value="${CSS.escape(draft.topic)}"]`);
       if (radio) radio.checked = true;
     }
-    form.terms.checked = Boolean(draft.terms);
+    updateCount();
     const notice = document.getElementById('draftNotice');
-    if (notice && Object.values(draft).some(Boolean)) notice.hidden = false;
+    const typed = draft.fullName || draft.email || draft.phone || draft.topic;
+    if (notice && typed) notice.hidden = false;
+  }
+
+  /* Range slider: show the chosen number next to the label */
+  function updateCount() {
+    const range = form.questionCount;
+    document.getElementById('countOut').textContent = range.value;
+    range.setAttribute('aria-valuetext', `${range.value} questions`);
   }
 
   /* ---------- Events ---------- */
@@ -196,6 +184,7 @@
   form.addEventListener('input', e => {
     const name = e.target.name;
     if (name === 'password') renderStrength(e.target.value);
+    if (name === 'questionCount') updateCount();
     if (submitted && validators[name]) {
       try { validateField(name); } catch (err) { /* shown on submit */ }
     }
@@ -220,7 +209,7 @@
     statusEl.textContent = '';
     statusEl.className = 'form-status';
     document.getElementById('draftNotice').hidden = true;
-    setTimeout(() => renderStrength(''), 0);   // after the browser clears the fields
+    setTimeout(() => { renderStrength(''); updateCount(); }, 0);   // after the browser resets the fields
   });
 
   // Submit
@@ -244,7 +233,6 @@
       const player = {
         name: sanitizeText(form.fullName.value, 40),
         email: form.email.value.trim().toLowerCase(),
-        level: form.level.value,
         topic: form.querySelector('input[name="topic"]:checked').value,
         count: Number(form.questionCount.value)
       };
@@ -267,5 +255,6 @@
   });
 
   restoreDraft();
+  updateCount();
   renderStrength('');
 })();

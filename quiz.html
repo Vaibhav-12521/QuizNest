@@ -1,33 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Take the QuizNest quiz.">
-  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#efe4cc">
+  <link rel="preload" href="assets/fonts/patrick-hand-latin.woff2" as="font" type="font/woff2" crossorigin>
   <title>Quiz – QuizNest</title>
   <link rel="stylesheet" href="css/style.css">
   <script>
-    try {
-      var t = localStorage.getItem('qn-theme');
-      if (t) document.documentElement.setAttribute('data-theme', JSON.parse(t));
-      else if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme', 'dark');
-    } catch (e) {}
+    (function (d) {
+      d.classList.add('js');
+      var t = 'light';
+      try { if (JSON.parse(localStorage.getItem('qn-theme')) === 'dark') t = 'dark'; } catch (e) {}
+      d.setAttribute('data-theme', t);
+    })(document.documentElement);
   </script>
 </head>
 <body>
+  <!-- Torn-paper filters (fixed seeds: the tear never changes) -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <filter id="torn" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="11" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="torn-fine" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="4" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
   <a class="skip-link" href="#main">Skip to main content</a>
   <div class="offline-banner" id="offlineBanner" role="status">You are offline. Questions may not load.</div>
 
   <header class="site-header">
-    <nav class="nav-bar" aria-label="Main navigation">
+    <nav class="nav-bar paper" aria-label="Main navigation">
       <a class="brand" href="index.html" aria-label="QuizNest home">
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#4338ca"/>
-          <path d="M9 18.5c0-4.1 3.1-7.5 7-7.5s7 3.4 7 7.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
-          <circle cx="16" cy="19" r="3.2" fill="#a5b4fc"/>
-          <path d="M8 23h16" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- SVG logo: a paper speech bubble with a tick -->
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M6 7h28a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H17l-7 6v-6H6a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z" fill="#fff" filter="url(#torn-fine)"/>
+          <path d="M8 9h24a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H16l-5 4v-4H8a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3z" fill="#f2643c"/>
+          <path d="M13 18.5l4.5 4.5 9-9" fill="none" stroke="#2a1826" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span>QuizNest</span>
       </a>
@@ -37,11 +50,12 @@
         <li><a href="result.html">Results</a></li>
       </ul>
       <div class="nav-actions">
-        <button class="icon-btn" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark theme">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <button class="icon-btn" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark mode" data-tooltip="Dark mode" data-tooltip-align="end">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         </button>
         <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
       </div>
     </nav>
@@ -51,14 +65,14 @@
     <div class="quiz-shell">
 
       <!-- State: loading (shown while fetch() runs) -->
-      <section id="loadingPanel" class="card" aria-busy="true" aria-label="Loading questions">
-        <div class="skeleton" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+      <section id="loadingPanel" class="card state-wrap" aria-busy="true" aria-label="Loading questions">
+        <div class="skeleton" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div></div>
         <p class="visually-hidden" role="status">Loading questions…</p>
       </section>
 
       <!-- State: AJAX request failed -->
-      <section id="errorPanel" class="card state-panel" hidden aria-labelledby="errorTitle">
-        <h1 id="errorTitle" style="font-size:1.5rem">We couldn't load the questions</h1>
+      <section id="errorPanel" class="card state-panel state-wrap" hidden aria-labelledby="errorTitle">
+        <h1 id="errorTitle">We couldn't load the questions</h1>
         <p class="muted" id="errorMessage"></p>
         <p class="muted" id="errorHint" hidden>Tip: open the project with a local server (VS Code Live Server or <code>npx serve</code>). Browsers block fetch() for files opened with file://.</p>
         <div class="btn-row">
@@ -68,44 +82,60 @@
       </section>
 
       <!-- State: no player in sessionStorage -->
-      <section id="noPlayerPanel" class="card state-panel" hidden aria-labelledby="noPlayerTitle">
-        <h1 id="noPlayerTitle" style="font-size:1.5rem">Create a player first</h1>
+      <section id="noPlayerPanel" class="card state-panel state-wrap" hidden aria-labelledby="noPlayerTitle">
+        <h1 id="noPlayerTitle">Create a player first</h1>
         <p class="muted">Fill in the short sign-up form so we know your name, topic and number of questions.</p>
         <div class="btn-row"><a class="btn" href="index.html#signup">Go to sign-up</a></div>
       </section>
 
       <!-- State: quiz -->
       <section id="quizPanel" hidden aria-labelledby="quizTitle">
-        <div class="quiz-top">
-          <div>
-            <h1 id="quizTitle" style="font-size:1.4rem;margin:0">Quiz</h1>
-            <p class="muted" id="playerLine" style="margin:0"></p>
-          </div>
-          <div class="timer" id="timer" aria-label="Time remaining">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
-            <span id="timeLeft">00:00</span>
-          </div>
-        </div>
+        <div class="quiz-layout">
+          <div class="quiz-main">
+            <div class="quiz-top">
+              <div>
+                <h1 id="quizTitle">Quiz</h1>
+                <p class="muted" id="playerLine"></p>
+              </div>
+              <div class="timer paper" id="timer" aria-label="Time remaining">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+                <span id="timeLeft">00:00</span>
+              </div>
+            </div>
 
-        <div class="progress" id="progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
-          <div class="progress-bar" id="progressBar"></div>
-        </div>
+            <div class="progress" id="progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
 
-        <article class="card question-card" id="questionCard">
-          <p class="eyebrow" id="qNumber">Question 1</p>
-          <h2 id="qText" tabindex="-1"></h2>
-          <div class="options" id="options" role="radiogroup" aria-labelledby="qText"></div>
-          <p class="hint answer-status" id="answerStatus" style="margin-top:1rem">Not answered yet</p>
-        </article>
+            <article class="card question-card" id="questionCard">
+              <span class="tape" aria-hidden="true"></span>
+              <p class="eyebrow" id="qNumber">Question 1</p>
+              <h2 id="qText" tabindex="-1"></h2>
+              <div class="options" id="options" role="radiogroup" aria-labelledby="qText"></div>
+              <p class="hint answer-status" id="answerStatus">Not answered yet</p>
+            </article>
 
-        <div class="quiz-nav">
-          <button type="button" class="btn btn-ghost" id="prevBtn">← Previous</button>
-          <div class="btn-row">
-            <button type="button" class="btn btn-danger" id="quitBtn">Quit</button>
-            <button type="button" class="btn" id="nextBtn">Next →</button>
+            <div class="quiz-nav">
+              <button type="button" class="btn btn-ghost" id="prevBtn">← Previous</button>
+              <div class="btn-row">
+                <button type="button" class="btn btn-danger" id="quitBtn">Quit</button>
+                <button type="button" class="btn" id="nextBtn">Next →</button>
+              </div>
+            </div>
           </div>
+
+          <!-- Question map: jump to any question; sticky sidebar on large screens -->
+          <aside class="sticky yellow quiz-aside tilt-r" aria-labelledby="mapTitle">
+            <h2 id="mapTitle">Questions</h2>
+            <div class="q-map" id="qMap"></div>
+            <div class="legend" aria-hidden="true">
+              <span><i class="l-answered"></i>Answered</span>
+              <span><i class="l-current"></i>Current</span>
+              <span><i></i>Not answered</span>
+            </div>
+            <p class="kbd-hint">Keyboard: <kbd>1</kbd>–<kbd>4</kbd> choose · <kbd>←</kbd> <kbd>→</kbd> move</p>
+          </aside>
         </div>
-        <p class="kbd-hint">Keyboard: <kbd>1</kbd>–<kbd>4</kbd> choose · <kbd>←</kbd> <kbd>→</kbd> move</p>
         <p class="visually-hidden" id="srStatus" role="status" aria-live="polite"></p>
       </section>
     </div>
@@ -118,7 +148,7 @@
     </div>
   </footer>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast paper" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/vendor/jquery-3.7.1.min.js"></script>
   <script src="js/common.js"></script>

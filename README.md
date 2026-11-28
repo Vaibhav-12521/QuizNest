@@ -16,7 +16,7 @@ If you open the file directly anyway, the quiz page shows a friendly "couldn't l
 
 | File | Purpose |
 |---|---|
-| `index.html` | Home page, topics table, sign-up form (9 input types), FAQ, SVG logo and illustration |
+| `index.html` | Hero with a short sign-up form (6 input types), topics table, FAQ sticky notes, SVG logo and paper collage |
 | `quiz.html` | Timed quiz loaded with AJAX |
 | `result.html` | Score, answer review, leaderboard table, feedback form, XSS demo |
 | `css/style.css` | Design tokens, dark theme, Flexbox and Grid, 2 media queries, reduced motion |
@@ -33,14 +33,14 @@ If you open the file directly anyway, the quiz page shows a friendly "couldn't l
 |---|---|
 | Semantic tags | `header`, `nav`, `main`, `section`, `article`, `footer` on all pages |
 | Table | Topics table in `index.html`; leaderboard in `result.html` |
-| 6+ input types | text, email, tel, password, date, select, number, radio, checkbox (sign-up form) |
-| SVG | Logo plus hero illustration (`index.html`); score ring (`result.html`) |
+| 6+ input types | text, email, tel, password, radio, range (sign-up form); plus radio and textarea in the feedback form |
+| SVG | Logo, paper collage and torn-paper SVG filters (`index.html`); score ring (`result.html`) |
 | Flexbox | `.nav-bar`, `.btn-row`, `.quiz-top`, `.result-hero`, `.site-footer` |
 | Grid | `.hero`, `.feature-grid`, `.form-layout`, `.options` (2×2 to 1 column), `.layout-2` |
 | Media queries | `style.css` section 16: mobile `max-width: 600px`, tablet `601px–1024px` |
 | DOM creation | `el()` in `common.js`; `render()` in `quiz.js`; `renderBoard()` in `result.js` |
 | BOM objects | `window` (setInterval, confirm, resize, matchMedia), `location` (href, pathname, protocol), `history.back()`, `navigator` (onLine, language, cookieEnabled) |
-| Validation | `validation.js`: empty fields, email regex, phone regex, password strength, date, range |
+| Validation | `validation.js`: empty fields, email regex, phone regex, password strength, topic, question range |
 | try-catch | Sign-up submit, feedback submit, quiz finish, Storage wrapper |
 | AJAX | `loadQuestions()` in `quiz.js`: checks `response.ok`, shows Retry panel on failure |
 | localStorage | Theme (`qn-theme`), leaderboard (`qn-leaderboard`), feedback (`qn-feedback`) |
@@ -52,7 +52,7 @@ If you open the file directly anyway, the quiz page shows a friendly "couldn't l
 
 ## Testing checklist (take screenshots for the report)
 
-1. Submit the empty form: 8 error messages appear.
+1. Submit the empty form: 5 error messages appear (name, email, mobile, password, topic).
 2. Enter a bad email, a bad phone number and the password `abc`: format errors appear and the strength meter shows "Very weak".
 3. Fill the form correctly: you are redirected to the quiz page.
 4. Refresh mid-quiz: you resume on the same question with the same time left.
@@ -75,19 +75,27 @@ If you open the file directly anyway, the quiz page shows a friendly "couldn't l
 | Access | JS and server | JS only (same origin) | JS only (same tab) |
 | Used here for | — | Theme, leaderboard, feedback | Player, quiz progress, draft |
 
-## Design notes
+## Design notes – "paper cutout" design system
 
-The UI follows Emil Kowalski's design-engineering guidelines (github.com/emilkowalski/skills):
+The look follows the paper-cutout style from [illodev/drawn-by-code](https://github.com/illodev/drawn-by-code). All design values are CSS variables at the top of `css/style.css`.
 
-- Custom `ease-out` curves, with UI motion kept under 300ms.
-- Only `transform` and `opacity` are animated. For example, the progress bar uses `scaleX`, not `width`.
-- Buttons scale to `scale(0.97)` when pressed.
-- Hover effects only apply on mouse and trackpad devices (`@media (hover: hover)`).
-- Keyboard navigation in the quiz is not animated.
-- `prefers-reduced-motion` is respected.
-- Timer and score digits use tabular numbers so they don't jitter.
-- Cards use a soft shadow ring instead of a solid border.
-- Inputs use a 16px font so iPhones don't zoom in on focus.
+- **Paper pieces:** every card, button and note is torn paper.
+  - It has a white fibre edge and a short pasted-paper shadow, always pointing down-right.
+  - The tear comes from two SVG filters (`#torn`, `#torn-fine`) with fixed seeds, so edges never change.
+- **Palette:** ink `#2a1826` is used instead of pure black. Paper pieces are cream, orange `#f2643c`, mint `#6cc9a1` and yellow.
+  - **Light mode (the default):** the background is cream wallpaper.
+  - **Dark mode:** the background is aubergine, and the paper pieces stay paper.
+- **Texture:** a grain layer covers the whole page, text included. The wallpaper has a printed motif, the footer has wood grain, and the sign-up form sits on lined notebook paper.
+- **Lettering:** Patrick Hand is used for headings, labels and notes. The font file is stored locally in `assets/fonts`, so it works offline. Buttons use the plain sans-serif font. Important words get an orange marker underline.
+- **Motion:**
+  - Paper lands with a small rotation when the page loads.
+  - The marker underline draws itself in.
+  - On hover, pieces lift "on twos" (`steps(2)`), like stop-motion.
+  - The timer sticker wobbles slightly.
+  - Everything respects `prefers-reduced-motion`.
+- **Layout:**
+  - From 1024px, the sign-up sheet sits beside the hero text. The quiz gets a sticky-note question map, and the results page has two columns.
+  - Breakpoints: 320 · 481 · 600 · 768 · 1024 · 1440 · 1920.
 
 ## Acknowledgement
 

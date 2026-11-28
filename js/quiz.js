@@ -133,6 +133,29 @@
     $id('progressBar').style.transform = `scaleX(${(state.index + 1) / total})`;
     $id('progress').setAttribute('aria-valuenow', String(state.index + 1));
     $id('srStatus').textContent = `Question ${state.index + 1} of ${total}`;
+    renderMap();
+  }
+
+  /* Question map: one button per question, shows answered / current */
+  function renderMap() {
+    const map = $id('qMap');
+    if (!map) return;
+    if (map.children.length !== questions.length) {
+      map.replaceChildren();
+      questions.forEach((q, i) => {
+        const dot = el('button', { className: 'q-dot', text: String(i + 1), attrs: { type: 'button' } });
+        dot.addEventListener('click', () => jumpTo(i, true));
+        map.appendChild(dot);
+      });
+    }
+    questions.forEach((q, i) => {
+      const dot = map.children[i];
+      const answered = state.answers[q.id] !== undefined;
+      dot.classList.toggle('is-answered', answered);
+      if (i === state.index) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+      dot.setAttribute('aria-label', `Question ${i + 1}, ${answered ? 'answered' : 'not answered'}`);
+    });
   }
 
   function selectAnswer(optionIndex, button) {
@@ -140,15 +163,21 @@
     state.answers[q.id] = optionIndex;
     saveState();
     window.QNjq.highlightOption(button);   // jQuery DOM traversal
+    renderMap();
+  }
+
+  function jumpTo(index, animate) {
+    if (index === state.index || index < 0 || index >= questions.length) return;
+    state.index = index;
+    saveState();
+    window.QNjq.swapQuestion($id('questionCard'), render, animate);
   }
 
   function go(delta, animate) {
     const next = state.index + delta;
     if (next < 0) return;
     if (next >= questions.length) { finish(false); return; }
-    state.index = next;
-    saveState();
-    window.QNjq.swapQuestion($id('questionCard'), render, animate);
+    jumpTo(next, animate);
   }
 
   /* ---------- Timer (BOM: window.setInterval) ---------- */
@@ -171,14 +200,24 @@
   }
 
   /* ---------- Finish ---------- */
-  function finish(timeUp) {
+  let finished = false;
+
+  async function finish(timeUp) {
+    if (finished) return;
     if (!timeUp) {
       const unanswered = questions.filter(q => state.answers[q.id] === undefined).length;
-      if (unanswered > 0 &&
-          !window.confirm(`You have ${unanswered} unanswered ${unanswered === 1 ? 'question' : 'questions'}. Finish anyway?`)) {
-        return;
+      if (unanswered > 0) {
+        const ok = await confirmDialog({
+          title: 'Finish the quiz?',
+          message: `You have ${unanswered} unanswered ${unanswered === 1 ? 'question' : 'questions'}. They will be marked wrong.`,
+          confirmText: 'Finish anyway',
+          cancelText: 'Keep going'
+        });
+        if (!ok) return;
       }
     }
+    if (finished) return;   // the timer may have finished it while the dialog was open
+    finished = true;
     window.clearInterval(timerId);
 
     try {
@@ -198,7 +237,6 @@
         entryId,
         name: player.name,
         topic: player.topic,
-        level: player.level,
         score,
         total,
         timeTaken,
@@ -218,6 +256,7 @@
       Store.remove(STATE_KEY, SESSION());
       window.location.href = 'result.html';
     } catch (err) {
+      finished = false;
       console.error('Could not save the result:', err);
       showToast('Your result could not be saved. Please try again.');
     }
@@ -227,8 +266,15 @@
   $id('prevBtn').addEventListener('click', () => go(-1, true));
   $id('nextBtn').addEventListener('click', () => go(1, true));
 
-  $id('quitBtn').addEventListener('click', () => {
-    if (!window.confirm('Quit the quiz? Your progress will be lost.')) return;
+  $id('quitBtn').addEventListener('click', async () => {
+    const ok = await confirmDialog({
+      title: 'Quit the quiz?',
+      message: 'Your answers and remaining time will be lost.',
+      confirmText: 'Quit',
+      cancelText: 'Stay',
+      danger: true
+    });
+    if (!ok) return;
     window.clearInterval(timerId);
     Store.remove(STATE_KEY, SESSION());
     // BOM: history – go back to the previous page if there is one
@@ -241,6 +287,7 @@
   // Keyboard shortcuts – no animation for keyboard actions
   document.addEventListener('keydown', e => {
     if ($id('quizPanel').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.querySelector('dialog[open]')) return;   // a confirm dialog has focus
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
 
     if (/^[1-4]$/.test(e.key)) {

@@ -94,30 +94,111 @@ function showToast(message) {
   if (window.QNjq) window.QNjq.flashToast(toast);
 }
 
-/* ---------- Theme (localStorage) ---------- */
+/* ---------- Theme (localStorage) ----------
+   Light is the default. A saved choice from the toggle is remembered. */
+const THEME_COLORS = { light: '#efe4cc', dark: '#3a2146' };
+
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', THEME_COLORS[theme]);
+
   const btn = document.getElementById('themeToggle');
   if (btn) {
+    const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
     btn.setAttribute('aria-pressed', String(theme === 'dark'));
-    btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('data-tooltip', theme === 'dark' ? 'Light mode' : 'Dark mode');
   }
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 function initTheme() {
   const saved = Store.get('qn-theme', null, LOCAL());
-  // BOM: window.matchMedia reads the OS colour preference
-  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+  applyTheme(saved === 'dark' ? 'dark' : 'light');
 
   const btn = document.getElementById('themeToggle');
-  if (btn) {
-    btn.addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    Store.set('qn-theme', next, LOCAL());
+
+    // Smooth crossfade with the View Transitions API where supported
+    if (!document.startViewTransition || prefersReducedMotion()) {
       applyTheme(next);
-      Store.set('qn-theme', next, LOCAL());
-    });
+      return;
+    }
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    const transition = document.startViewTransition(() => applyTheme(next));
+    transition.finished.finally(() => root.classList.remove('theme-switching'));
+  });
+}
+
+/* ---------- Glass confirm dialog (replaces window.confirm) ----------
+   Returns a Promise<boolean>. Falls back to window.confirm when
+   <dialog> is not supported. */
+function confirmDialog({ title, message, confirmText = 'Confirm', cancelText = 'Cancel', danger = false }) {
+  if (typeof HTMLDialogElement !== 'function') {
+    return Promise.resolve(window.confirm(message));
   }
+  return new Promise(resolve => {
+    const titleId = 'dlg-title-' + Date.now();
+    const msgId = 'dlg-msg-' + Date.now();
+    const cancelBtn = el('button', { className: 'btn btn-ghost', text: cancelText, attrs: { type: 'button' } });
+    const okBtn = el('button', { className: danger ? 'btn btn-danger' : 'btn', text: confirmText, attrs: { type: 'button' } });
+    const dialog = el('dialog', {
+      className: 'qn-dialog paper',
+      attrs: { 'aria-labelledby': titleId, 'aria-describedby': msgId }
+    }, [
+      el('span', { className: 'tape', attrs: { 'aria-hidden': 'true' } }),
+      el('div', { className: 'dialog-body' }, [
+        el('h2', { text: title, attrs: { id: titleId } }),
+        el('p', { text: message, attrs: { id: msgId } }),
+        el('div', { className: 'dialog-actions' }, [cancelBtn, okBtn])
+      ])
+    ]);
+
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      dialog.close();
+      resolve(value);
+      setTimeout(() => dialog.remove(), 300);   // after the exit transition
+    };
+
+    cancelBtn.addEventListener('click', () => finish(false));
+    okBtn.addEventListener('click', () => finish(true));
+    dialog.addEventListener('cancel', e => { e.preventDefault(); finish(false); });   // Escape key
+    dialog.addEventListener('click', e => { if (e.target === dialog) finish(false); }); // backdrop click
+
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    cancelBtn.focus();   // safest default for destructive actions
+  });
+}
+
+/* ---------- Scroll reveal (IntersectionObserver) ---------- */
+function initReveal() {
+  const items = document.querySelectorAll('.reveal');
+  if (!items.length) return;
+  if (!('IntersectionObserver' in window)) {
+    items.forEach(item => item.classList.add('is-visible'));
+    return;
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);   // reveal once
+      }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  items.forEach(item => observer.observe(item));
 }
 
 /* ---------- Navigation ---------- */
@@ -132,26 +213,33 @@ function initNav() {
   const links = document.getElementById('navLinks');
   if (!toggle || !links) return;
 
-  toggle.addEventListener('click', () => {
-    const open = links.classList.toggle('open');
+  const setOpen = open => {
+    links.classList.toggle('open', open);
     toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  };
+
+  toggle.addEventListener('click', e => {
+    e.stopPropagation();
+    setOpen(!links.classList.contains('open'));
+  });
+
+  // Close when clicking outside the menu
+  document.addEventListener('click', e => {
+    if (links.classList.contains('open') && !links.contains(e.target)) setOpen(false);
   });
 
   // Close the mobile menu with Escape (keyboard accessibility)
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && links.classList.contains('open')) {
-      links.classList.remove('open');
-      toggle.setAttribute('aria-expanded', 'false');
+      setOpen(false);
       toggle.focus();
     }
   });
 
   // BOM: window resize – close the mobile menu when moving to a wider screen
   window.addEventListener('resize', () => {
-    if (window.innerWidth > 600 && links.classList.contains('open')) {
-      links.classList.remove('open');
-      toggle.setAttribute('aria-expanded', 'false');
-    }
+    if (window.innerWidth >= 768 && links.classList.contains('open')) setOpen(false);
   });
 }
 
@@ -183,4 +271,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initNav();
   initOfflineBanner();
   initFooter();
+  initReveal();
 });

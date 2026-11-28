@@ -52,17 +52,16 @@
     result.details.forEach((d, i) => {
       const correct = d.chosen === d.answer;
       const li = el('li');
-      li.appendChild(el('p', { text: `${i + 1}. ${d.question}`, attrs: { style: 'font-weight:600;margin:0 0 0.25rem' } }));
+      li.appendChild(el('p', { className: 'q', text: `${i + 1}. ${d.question}` }));
       li.appendChild(el('p', {
         className: 'verdict ' + (correct ? 'ok' : 'bad'),
-        text: correct ? '✔ Correct' : (d.chosen === null ? '✖ Not answered' : '✖ Incorrect'),
-        attrs: { style: 'margin:0' }
+        text: correct ? '✔ Correct' : (d.chosen === null ? '✖ Not answered' : '✖ Incorrect')
       }));
       if (!correct && d.chosen !== null) {
-        li.appendChild(el('p', { className: 'muted', text: `Your answer: ${d.options[d.chosen]}`, attrs: { style: 'margin:0' } }));
+        li.appendChild(el('p', { className: 'muted', text: `Your answer: ${d.options[d.chosen]}` }));
       }
-      li.appendChild(el('p', { text: `Correct answer: ${d.options[d.answer]}`, attrs: { style: 'margin:0' } }));
-      li.appendChild(el('p', { className: 'muted', text: d.explanation, attrs: { style: 'margin:0.25rem 0 0' } }));
+      li.appendChild(el('p', { text: `Correct answer: ${d.options[d.answer]}` }));
+      li.appendChild(el('p', { className: 'explain', text: d.explanation }));
       list.appendChild(li);
     });
   }
@@ -98,8 +97,14 @@
     });
   }
 
-  $id('clearBoard').addEventListener('click', () => {
-    if (!window.confirm('Clear the whole leaderboard on this device?')) return;
+  $id('clearBoard').addEventListener('click', async () => {
+    const ok = await confirmDialog({
+      title: 'Clear the leaderboard?',
+      message: 'All saved scores on this device will be deleted. This cannot be undone.',
+      confirmText: 'Clear',
+      danger: true
+    });
+    if (!ok) return;
     Store.remove(BOARD_KEY, LOCAL());
     renderBoard();
     showToast('Leaderboard cleared');
@@ -120,13 +125,13 @@
     list.replaceChildren();
     const items = Store.get(FEEDBACK_KEY, [], LOCAL());
     if (items.length === 0) {
-      list.appendChild(el('li', { className: 'muted', text: 'No feedback yet.' }));
+      list.appendChild(el('li', { className: 'sticky muted', text: 'No feedback yet.' }));
       return;
     }
     items.slice().reverse().forEach(item => {
-      list.appendChild(el('li', {}, [
+      list.appendChild(el('li', { className: 'sticky' }, [
         el('p', { className: 'meta', text: `${item.name} · ${'★'.repeat(item.rating)}${'☆'.repeat(5 - item.rating)} · ${formatDate(item.date)}` }),
-        el('p', { text: item.comment, attrs: { style: 'margin:0' } })     // safe: textContent
+        el('p', { text: item.comment })     // safe: textContent
       ]));
     });
   }
