@@ -1,4 +1,4 @@
-# QuizNest, Web Tech Quiz (MCS3014 · Teachers Assessment 1)
+# QuizNest Web Tech Quiz (MCS3014 Teachers Assessment 1)
 
 A multi-page front-end quiz app built with HTML5, CSS3, JavaScript and jQuery. It uses no CSS framework.
 

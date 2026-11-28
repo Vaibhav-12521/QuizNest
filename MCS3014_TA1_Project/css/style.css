@@ -683,7 +683,7 @@ input[type="range"]:focus-visible { outline: 3px solid var(--focus); outline-off
   transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 .rules li.ok { background: var(--mint); color: var(--ink); }
-.rules li.ok::before { content: "✓ "; }
+.rules li.ok::before { content: "+ "; }
 
 .dropzone {
   display: flex;
