@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Your QuizNest result, leaderboard and feedback.">
+  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
+  <title>Results – QuizNest</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    try {
+      var t = localStorage.getItem('qn-theme');
+      if (t) document.documentElement.setAttribute('data-theme', JSON.parse(t));
+      else if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme', 'dark');
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="offline-banner" id="offlineBanner" role="status">You are offline.</div>
+
+  <header class="site-header">
+    <nav class="nav-bar" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="QuizNest home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#4338ca"/>
+          <path d="M9 18.5c0-4.1 3.1-7.5 7-7.5s7 3.4 7 7.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="16" cy="19" r="3.2" fill="#a5b4fc"/>
+          <path d="M8 23h16" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <span>QuizNest</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="quiz.html">Quiz</a></li>
+        <li><a href="result.html">Results</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- No result yet -->
+    <section class="card state-panel" id="noResult" hidden aria-labelledby="noResultTitle">
+      <h1 id="noResultTitle" style="font-size:1.5rem">No result in this tab yet</h1>
+      <p class="muted">Finish a quiz to see your score here. The leaderboard below is still available.</p>
+      <div class="btn-row"><a class="btn" href="index.html#signup">Take a quiz</a></div>
+    </section>
+
+    <!-- Score -->
+    <section id="resultSection" hidden aria-labelledby="resultTitle">
+      <article class="card result-hero">
+        <div class="score-ring">
+          <svg viewBox="0 0 140 140" aria-hidden="true">
+            <circle class="track" cx="70" cy="70" r="60" fill="none" stroke-width="12"/>
+            <circle class="value" id="ringValue" cx="70" cy="70" r="60" fill="none" stroke-width="12"
+                    stroke-dasharray="376.99" stroke-dashoffset="376.99"/>
+          </svg>
+          <div class="label" id="ringLabel">0/0</div>
+        </div>
+        <div>
+          <span class="eyebrow" id="resultEyebrow">Result</span>
+          <h1 id="resultTitle" style="font-size:clamp(1.6rem,4vw,2.25rem)">Well done</h1>
+          <p class="muted" id="resultSummary"></p>
+          <div class="stats" id="resultStats"></div>
+          <div class="btn-row" style="margin-top:1.25rem">
+            <button type="button" class="btn" id="retakeBtn">Retake quiz</button>
+            <a class="btn btn-ghost" href="index.html#signup">New player</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Answer review (jQuery slideToggle) -->
+      <article class="card" style="margin-top:1.5rem">
+        <div class="btn-row" style="justify-content:space-between">
+          <h2 style="margin:0">Answer review</h2>
+          <button type="button" class="btn btn-ghost" id="reviewToggle" aria-expanded="false" aria-controls="reviewList">Show answer review</button>
+        </div>
+        <ol class="review-list" id="reviewList"></ol>
+      </article>
+    </section>
+
+    <div class="layout-2 section">
+      <!-- Leaderboard (localStorage) -->
+      <section aria-labelledby="boardTitle">
+        <div class="section-head btn-row" style="justify-content:space-between">
+          <div>
+            <span class="eyebrow">Leaderboard</span>
+            <h2 id="boardTitle" style="margin:0">Top 10 on this device</h2>
+          </div>
+          <button type="button" class="btn btn-danger" id="clearBoard">Clear</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">Top scores, best percentage first, then fastest time</caption>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Name</th>
+                <th scope="col">Topic</th>
+                <th scope="col">Score</th>
+                <th scope="col">Time</th>
+                <th scope="col">Date</th>
+              </tr>
+            </thead>
+            <tbody id="boardBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Feedback + XSS demo -->
+      <section aria-labelledby="feedbackTitle">
+        <div class="section-head">
+          <span class="eyebrow">Feedback</span>
+          <h2 id="feedbackTitle" style="margin:0">How was the quiz?</h2>
+        </div>
+        <div class="card">
+          <form id="feedbackForm" novalidate>
+            <div class="field">
+              <label for="fbName">Your name</label>
+              <input type="text" id="fbName" name="fbName" maxlength="40" autocomplete="name" aria-describedby="err-fbName">
+              <p class="error" id="err-fbName" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <fieldset aria-describedby="err-rating">
+                <legend>Rating</legend>
+                <div class="stars">
+                  <label class="choice"><input type="radio" name="rating" value="1"> 1 ★</label>
+                  <label class="choice"><input type="radio" name="rating" value="2"> 2 ★</label>
+                  <label class="choice"><input type="radio" name="rating" value="3"> 3 ★</label>
+                  <label class="choice"><input type="radio" name="rating" value="4"> 4 ★</label>
+                  <label class="choice"><input type="radio" name="rating" value="5"> 5 ★</label>
+                </div>
+              </fieldset>
+              <p class="error" id="err-rating" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="fbComment">Comment</label>
+              <textarea id="fbComment" name="fbComment" maxlength="300" aria-describedby="fbCount err-fbComment"></textarea>
+              <p class="hint num" id="fbCount">0 / 300</p>
+              <p class="error" id="err-fbComment" aria-live="polite"></p>
+            </div>
+
+            <div class="btn-row">
+              <button type="submit" class="btn">Send feedback</button>
+            </div>
+            <p class="form-status" id="fbStatus" role="status" aria-live="polite"></p>
+          </form>
+
+          <!-- XSS test area (local testing only) -->
+          <div class="xss-box">
+            <h3>Security test: XSS</h3>
+            <p class="hint">Test payload: <code>&lt;img src=x onerror="alert('XSS')"&gt;</code></p>
+            <div class="btn-row" style="margin:0.75rem 0">
+              <button type="button" class="btn btn-ghost" id="insertPayload">Insert test payload</button>
+              <button type="button" class="btn btn-ghost" id="previewUnsafe">Preview with innerHTML (before)</button>
+              <button type="button" class="btn btn-ghost" id="previewSafe">Preview with textContent (after)</button>
+            </div>
+            <p class="hint" id="previewLabel">Preview output:</p>
+            <div class="preview-out" id="previewOut" aria-live="polite"></div>
+            <p class="hint" id="sanitizedOut" style="margin-top:0.5rem"></p>
+          </div>
+        </div>
+
+        <h3 style="margin-top:1.5rem">Recent feedback</h3>
+        <ul class="feedback-list" id="feedbackList"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <p>© <span id="year">2026</span> QuizNest · Built for MCS3014 Teachers Assessment 1</p>
+      <p id="browserInfo"></p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/vendor/jquery-3.7.1.min.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/jquery-features.js"></script>
+  <script src="js/result.js"></script>
+</body>
+</html>
